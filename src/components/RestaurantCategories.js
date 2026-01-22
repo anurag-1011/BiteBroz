@@ -1,32 +1,39 @@
-import { useState } from "react";
-import ItemList from "./ItemList";
+const RestaurantCategory = ({ data, showItems, setShowIndex, renderItem }) => {
 
-const RestaurantCategory = ({data, showItems, setShowIndex}) => {
+  // items array coming from backend
+  const items = data?.items || [];
 
-    // const [showItems, setShowItems] = useState(false);
+  const handleClick = () => {
+    setShowIndex();
+  };
 
-    const handleClick = () => {
-        // setShowItems(!showItems);
-        setShowIndex();
-    };
+  return (
+    <div>
+      <div className="w-6/12 mx-auto my-4 bg-gray-50 shadow-lg p-4 rounded-md">
 
-    return (
-        <div>
-            {/* Header */}
-            <div className="w-6/12 mx-auto my-4 bg-gray-50 shadow-lg p-4">
-                <div className="flex justify-between cursor-pointer"
-                onClick={handleClick}>
-                    <span className="font-bold text-lg">
-                        {data.title} ({data.itemCards.length})
-                    </span>
-                    <span> ⬇️</span>
-                </div>
-
-                 {/* Accordians */}
-                {showItems && <ItemList items = {data.itemCards}/>} 
-            </div>
+        {/* Category Header */}
+        <div className="flex justify-between cursor-pointer" onClick={handleClick}>
+          <span className="font-bold text-lg">
+            {data.title} ({items.length})
+          </span>
+          <span>⬇️</span>
         </div>
-    )
+
+        {/* Render items only when accordion is open */}
+        {showItems && (
+          <div className="mt-4 space-y-3">
+            {items.map((item) => (
+              <div key={item._id}>
+                {/* Use custom renderItem if provided */}
+                {renderItem ? renderItem(item) : <p>{item.name}</p>}
+              </div>
+            ))}
+          </div>
+        )}
+
+      </div>
+    </div>
+  );
 };
 
 export default RestaurantCategory;

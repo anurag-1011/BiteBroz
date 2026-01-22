@@ -1,137 +1,152 @@
-import RestaurantCard from "./RestaurantCard";
-import { useState, useEffect, useContext } from "react";
-import Shimmer from "./Shimmer";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import useOnlineStatus from "../utils/useOnlineStatus";
-import UserContext from "../utils/userContext";
+import RestaurantCard from "./RestaurantCard";
+import Shimmer from "./Shimmer";
 
 const Body = () => {
-    // Local State Variable - Super powerful variable
-    const [listOfRestaurants, setListofRestaurants] = useState([]);
-    const [filteredRestaurant, setFilteredRestaurant] = useState([]);
+  const [listOfRestaurants, setListOfRestaurants] = useState([]);
+  const [filteredRestaurant, setFilteredRestaurant] = useState([]);
+  const [searchText, setSearchText] = useState("");
 
-    const [searchText, setSearchText] = useState("");
+  // LOAD ALL RESTAURANTS
+  useEffect(() => {
+    fetchData();
+  }, []);
 
-    // const RestaurantCardPromoted = withPromotedLabel(RestaurantCard);
+  const fetchData = async () => {
+    try {
+      const res = await fetch("http://localhost:5000/api/restaurants");
+      const json = await res.json();
 
+      // MongoDB returns json.data as array
+      setListOfRestaurants(json.data || []);
+      setFilteredRestaurant(json.data || []);
+    } catch (err) {
+      console.error("Fetch error:", err);
+    }
+  };
 
-    useEffect(() => {
-        fetchData();
-    }, []);
+  const onlineStatus = useOnlineStatus();
 
-    const fetchData = async () => {
-        
-        const data = await fetch(
-            "https://www.swiggy.com/dapi/restaurants/list/v5?lat=26.87560&lng=80.91150&is-seo-homepage-enabled=true&page_type=DESKTOP_WEB_LISTING"        );
-
-            const json = await data.json();
-            console.log(json);
-
-            setListofRestaurants(json?.data?.cards[1]?.card?.card?.gridElements?.infoWithStyle?.restaurants);
-            setFilteredRestaurant(json?.data?.cards[1]?.card?.card?.gridElements?.infoWithStyle?.restaurants);
-            
-        }; 
-
-
-        const onlineStatus = useOnlineStatus();
-
-        if (onlineStatus === false)
-            return (
-        <h1>
-            You're Offline...
-            Please check your internet connection!! 
-        </h1>);
-
-        const { loggedInUser, setUserName} = useContext(UserContext);
-     
-
-    return listOfRestaurants.length === 0 ?
-    <Shimmer/> : (  
-    <div className="body">
-        <div className=" flex flex-row justify-end items-center bg-gray-50 p-3 mb-4 mt-4">
-            
-                <input type="text" 
-                className="border border-solid border-gray-300 rounded-lg p-2 shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-400 duration-300"
-                placeholder="Search Restaurants..." 
-                value={searchText}
-                onChange={(e) => {
-                    setSearchText(e.target.value);
-                }}></input>
-
-                <button className="ml-2 px-2 py-2 bg-blue-400 text-black rounded-lg hover:bg-blue-600 transition duration-300 shadow-md"
-                onClick={() => {
-
-                    const filteredRestaurant = listOfRestaurants.filter(
-                        (res) => res.info.name.toLowerCase().includes(searchText.toLowerCase())
-                    );
-
-                    // setListofRestaurants(filteredRestaurant);
-
-                    setFilteredRestaurant(filteredRestaurant);
-
-                }}>Search</button>
-            
-
-            <div className="m-2 flex items-center mr-auto">
-            <button className="m-2 px-2 py-2 bg-green-400 text-black  rounded-lg shadow-md" 
-            onClick={() => {
-                const filteredList = listOfRestaurants.filter(
-                    (res) => res.info.avgRating > 4
-                );
-                setListofRestaurants(filteredList);
-            }}>
-
-                Top Rated Restaurant</button>
-            </div>
-            {/* <div className="m-2 flex items-center">
-                <label className="mr-2 text-gray-700 font-semibold">UserName: </label>
-            <input className="border border-gray-300 p-2 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-400"
-            value={loggedInUser}
-            onChange={(e) => setUserName(e.target.value)}></input>
-            </div> */}
-            
-        </div>
-        <div className="res-container flex flex-wrap">
-
-            {/* <RestaurantCard resName = "Jail Restaurant" cuisine = "Biryani, Chinese, North indian" rating = "4.0 Stars"/> 
-            {/* <RestaurantCard resName = "KFC" cuisine = "Burger, Chicken, Chicken Rolls" rating ="4.3 Stars"/> 
-            <RestaurantCard resData = {resList[0]}/>
-            <RestaurantCard resData = {resList[1]}/>
-            <RestaurantCard resData = {resList[2]}/>
-            <RestaurantCard resData = {resList[5]}/> */}
-
-
-            {/* {listOfRestaurants.map((restaurant) => ( */}
-
-            {/* {filteredRestaurant.map((restaurant) => (
-                <RestaurantCard key={restaurant.info.id} resData = {restaurant}/>
-            ) )}; */}
-
-            {filteredRestaurant.map((restaurant) => (
-                <Link
-                key={restaurant.info.id}
-                to={"/restaurants/"+ restaurant.info.id}>
-                    <RestaurantCard resData = {restaurant}/>
-                </Link>
-
-
-                // <Link
-                // key={restaurant.info.id}
-                // to={"/restaurants/"+ restaurant.info.id}>
-
-                //     {restaurant.info.promoted ? (
-                //         <RestaurantCard resData = {restaurant}/>
-                //     ) : (
-                //     <RestaurantCard resData = {restaurant}/>
-                //     )}
-                // </Link>
-
-
-            ) )};
-
-        </div>
-    </div>
+  if (onlineStatus === false)
+    return (
+      <h1 className="text-3xl text-center font-bold text-red-600 mt-10 p-5 bg-yellow-100 rounded-lg shadow-lg mx-auto max-w-lg">
+        You're Offline... Please check your internet connection!!
+      </h1>
     );
+
+  // =====================================================
+  // BACKEND SEARCH API
+  // =====================================================
+  const handleSearch = async () => {
+    try {
+      const query = searchText.trim();
+
+      if (!query) return fetchData(); // empty → reload full
+
+      const res = await fetch(
+        `http://localhost:5000/api/restaurants/search?query=${encodeURIComponent(
+          query
+        )}`
+      );
+
+      const json = await res.json();
+      setFilteredRestaurant(json.data || []);
+    } catch (err) {
+      console.error("Search error:", err);
+    }
+  };
+
+  // =====================================================
+  // BACKEND TOP-RATED FILTER
+  // =====================================================
+  const handleTopRatedFilter = async () => {
+    try {
+      const res = await fetch(
+        "http://localhost:5000/api/restaurants/filter?minRating=4"
+      );
+
+      const json = await res.json();
+      setFilteredRestaurant(json.data || []);
+    } catch (err) {
+      console.error("Filter error:", err);
+    }
+  };
+
+  // =====================================================
+  // RESET FILTERS
+  // =====================================================
+  const handleResetFilters = () => {
+    setSearchText("");
+    fetchData();
+  };
+
+  return listOfRestaurants.length === 0 ? (
+    <Shimmer />
+  ) : (
+    <div className="min-h-screen bg-gray-50 p-2 sm:p-4 lg:p-6 xl:px-4">
+      <div className="w-full mx-auto bg-white shadow-2xl rounded-xl p-6 sm:p-8 lg:p-10">
+        <div className="flex flex-col md:flex-row justify-between items-center pb-6 mb-8 border-b-2 border-red-600/10">
+          <div className="flex w-full md:w-1/2 lg:w-2/5 mb-6 md:mb-0 order-1">
+            <input
+              type="text"
+              className="flex-grow border-2 border-gray-200 rounded-l-lg p-3 shadow-inner text-lg placeholder-gray-500 focus:outline-none focus:ring-4 focus:ring-red-500/50 focus:border-red-500 duration-300 text-gray-800 transition-shadow"
+              placeholder="Search for restaurants..."
+              value={searchText}
+              onChange={(e) => setSearchText(e.target.value)}
+            />
+            <button
+              className="px-6 py-3 bg-red-600 text-white font-bold text-lg rounded-r-lg hover:bg-red-700 transition duration-300 shadow-md transform hover:scale-[1.01]"
+              onClick={handleSearch}
+            >
+              Search
+            </button>
+          </div>
+
+          <div className="flex flex-wrap gap-3 order-2 md:order-2">
+            <button
+              className="flex items-center px-5 py-3 bg-red-700 text-white text-base font-bold rounded-full shadow-lg hover:bg-red-800 transition"
+              onClick={handleTopRatedFilter}
+            >
+              <span className="text-yellow-300 mr-2 text-xl">★</span>
+              Top Rated Restaurants
+            </button>
+
+            <button
+              className="px-5 py-3 bg-white/90 text-gray-700 text-base font-semibold rounded-full border border-gray-300 shadow-md hover:bg-gray-100"
+              onClick={handleResetFilters}
+            >
+              Clear Filters
+            </button>
+          </div>
+        </div>
+
+        {/* RESTAURANT GRID */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-6">
+          {filteredRestaurant.length === 0 ? (
+            <div className="col-span-full text-center p-12 bg-white rounded-2xl shadow-xl border border-gray-200">
+              <p className="text-6xl mb-4">😔</p>
+              <h2 className="text-3xl font-bold">No Restaurants Found</h2>
+              <p className="text-gray-500 mt-2">
+                Try searching again or clearing filters.
+              </p>
+            </div>
+          ) : (
+            filteredRestaurant.map((restaurant) => (
+              <Link
+                key={restaurant._id}
+                to={`/restaurants/${restaurant._id}`}
+                className="transition transform hover:scale-[1.03]"
+              >
+                <RestaurantCard resData={restaurant} />
+              </Link>
+            ))
+          )}
+        </div>
+      </div>
+    </div>
+  );
 };
 
 export default Body;

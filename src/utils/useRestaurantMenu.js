@@ -1,20 +1,34 @@
 import { useEffect, useState } from "react";
-import { MENU_API } from "./constants";
 
 const useRestaurantMenu = (resId) => {
-    const [resInfo, setResInfo] = useState(null);
+  const [resInfo, setResInfo] = useState(null);
 
-    useEffect(() => {
-        fetchData();
-    }, []);
+  useEffect(() => {
+    fetchMenu();
+  }, [resId]);
 
-    const fetchData = async () => {
-        const data = await fetch(MENU_API + resId);
-        const json = await data.json();
-        setResInfo(json.data);
-    };
+  const fetchMenu = async () => {
+    try {
+      const data = await fetch(
+        `http://localhost:5000/api/restaurants/${resId}`
+      );
 
-    return resInfo;
+      if (!data.ok) {
+        throw new Error(`HTTP error! Status: ${data.status}`);
+      }
+
+      const json = await data.json();
+      console.log("Backend menu response:", json);
+
+      // Your RestaurantMenu.js expects resInfo.cards[...] so we pass json.data
+      setResInfo(json.data);
+    } catch (error) {
+      console.error("Failed to fetch restaurant menu:", error);
+      setResInfo(null);
+    }
+  };
+
+  return resInfo;
 };
 
 export default useRestaurantMenu;

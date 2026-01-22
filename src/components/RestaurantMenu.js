@@ -1,75 +1,103 @@
-// import { useEffect, useState } from "react";
-import Shimmer from "./Shimmer";
+import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
-// import { MENU_API } from "../utils/constants";
-import useRestaurantMenu from "../utils/useRestaurantMenu";
+import { useDispatch } from "react-redux";
+import Shimmer from "./Shimmer";
 import RestaurantCategory from "./RestaurantCategories";
-import { useState } from "react";
+
+// Redux → add item to cart
+import { addItemToCart } from "../utils/cartSlice";
 
 const RestaurantMenu = () => {
-    // const [resInfo, setResInfo] = useState(null);
+  const { resId } = useParams();
+  const dispatch = useDispatch();
 
-    const {resId} = useParams();
+  const [menuData, setMenuData] = useState(null);
+  const [showIndex, setShowIndex] = useState(null);
+  const [addingItem, setAddingItem] = useState(null); // track loading for a specific item
 
-    const resInfo = useRestaurantMenu(resId);
+  // Fetch menu
+  useEffect(() => {
+    const fetchMenu = async () => {
+      try {
+        const response = await fetch(`http://localhost:5000/api/restaurants/${resId}`);
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
 
-    const [showIndex, setShowIndex] = useState(null);
+        const json = await response.json();
+        setMenuData(json);
+      } catch (err) {
+        console.error("Menu fetch failed:", err);
+        setMenuData(null);
+      }
+    };
 
-    // useEffect(() => {
-    //     fetchMenu();
-    // }, []);
+    fetchMenu();
+  }, [resId]);
 
-    // const fetchMenu = async() => {
-    //     const data = await fetch(MENU_API + resId);
-    //     const json = await data.json();
-    //     console.log(json)
-    //     setResInfo(json.data);
-    // };
+  if (!menuData) return <Shimmer />;
 
-    if (resInfo === null) return <Shimmer/>
+  const { restaurant, categories } = menuData;
+  if (!restaurant) return <Shimmer />;
 
-    const { name, cuisines, costForTwoMessage} = resInfo?.cards?.[2]?.card?.card?.info;
+  // Add item handler
+  const handleAddToCart = async (item) => {
+    try {
+      setAddingItem(item._id);
 
-    const {itemCards} = resInfo?.cards[4]?.groupedCard?.cardGroupMap?.REGULAR?.cards[2].card?.card;
+      await dispatch(
+        addItemToCart({
+          menuItemId: item._id,
+          quantity: 1,
+        })
+      );
 
-    // console.log(resInfo?.cards[4]?.groupedCard?.cardGroupMap?.REGULAR?.cards);
+    } catch (err) {
+      console.error("Add to cart failed:", err);
+      alert("Failed to add item.");
+    }
 
-    const categories = resInfo?.cards[4]?.groupedCard?.cardGroupMap?.REGULAR?.cards.filter(c => c.card?.card?.["@type"] === 
-        "type.googleapis.com/swiggy.presentation.food.v2.ItemCategory"
-    );
+    setAddingItem(null);
+  };
 
-    // console.log(categories)
+  return (
+    <div className="text-center mb-20">
+      <h1 className="font-bold my-6 text-2xl">{restaurant.name}</h1>
 
-    return (
-        <div className="text-center">
-            <h1 className="font-bold my-6 text-2xl">{name}</h1>
-            <h3 className="font-bold text-lg">
-                {cuisines.join(", ")} - {costForTwoMessage} 
-            </h3>
+      <h3 className="font-bold text-lg">
+        {restaurant.cuisines?.join(", ") || "Cuisines N/A"} –{" "}
+        {restaurant.costForTwo || "Cost N/A"}
+      </h3>
 
-            {/* Categories Accordians */}
+      {/* CATEGORY ACCORDIONS */}
+      {categories.map((cat, index) => (
+        <RestaurantCategory
+          key={cat.title}
+          data={{
+            title: cat.title,
+            items: cat.items,
+          }}
+          showItems={index === showIndex}
+          setShowIndex={() => setShowIndex(index)}
+          renderItem={(item) => (
+            <div className="flex justify-between items-center p-3 border-b">
+              <div className="text-left">
+                <p className="font-semibold">{item.name}</p>
+                <p className="text-sm text-gray-600">₹{item.price}</p>
+              </div>
 
-            {categories.map((category, index) => 
-                (<RestaurantCategory key = {category?.card?.card?.title} 
-                    data = {category?.card?.card} 
-                    showItems = {index === showIndex? true : false}
-                    setShowIndex = {() => setShowIndex(index)}
-                />)
-
-
-            )};
-
-
-            {/* <h2>Menu</h2>
-            <ul>
-                {itemCards.map(item => 
-                <li key={item.card.info.id}>
-                    {item.card.info.name} - {"Rs."}{item.card.info.price / 100}
-                </li>)}
-            </ul> */}
-
-        </div>  
-    )
+              <button
+                onClick={() => handleAddToCart(item)}
+                disabled={addingItem === item._id}
+                className={`px-4 py-1 rounded-lg font-semibold text-white 
+                  ${addingItem === item._id ? "bg-gray-400" : "bg-red-600 hover:bg-red-700"}`}
+              >
+                {addingItem === item._id ? "Adding..." : "Add +"}
+              </button>
+            </div>
+          )}
+        />
+      ))}
+    </div>
+  );
 };
 
 export default RestaurantMenu;
