@@ -1,5 +1,6 @@
 // src/utils/cartSlice.js
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
+import { API_URL } from "./constants";
 
 // Helper → get token safely
 const getToken = () => localStorage.getItem("token") || "";
@@ -14,7 +15,7 @@ export const fetchCart = createAsyncThunk(
       const token = getToken();
       if (!token) return rejectWithValue("Not authenticated");
 
-      const res = await fetch("http://localhost:5000/api/cart", {
+      const res = await fetch(`${API_URL}/api/cart`, {
         headers: { Authorization: `Bearer ${token}` }
       });
 
@@ -38,7 +39,7 @@ export const addItemToCart = createAsyncThunk(
       const token = getToken();
       if (!token) return rejectWithValue("Not authenticated");
 
-      const res = await fetch("http://localhost:5000/api/cart", {
+      const res = await fetch(`${API_URL}/api/cart`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -67,7 +68,7 @@ export const updateCartQuantity = createAsyncThunk(
       const token = getToken();
       if (!token) return rejectWithValue("Not authenticated");
 
-      const res = await fetch(`http://localhost:5000/api/cart/${menuItemId}`, {
+      const res = await fetch(`${API_URL}/api/cart/${menuItemId}`, {
         method: "PUT",
         headers: {
           "Content-Type": "application/json",
@@ -96,7 +97,7 @@ export const removeItemFromCart = createAsyncThunk(
       const token = getToken();
       if (!token) return rejectWithValue("Not authenticated");
 
-      const res = await fetch(`http://localhost:5000/api/cart/${menuItemId}`, {
+      const res = await fetch(`${API_URL}/api/cart/${menuItemId}`, {
         method: "DELETE",
         headers: { Authorization: `Bearer ${token}` }
       });
@@ -121,7 +122,7 @@ export const clearCartBackend = createAsyncThunk(
       const token = getToken();
       if (!token) return rejectWithValue("Not authenticated");
 
-      const res = await fetch(`http://localhost:5000/api/cart`, {
+      const res = await fetch(`${API_URL}/api/cart`, {
         method: "DELETE",
         headers: { Authorization: `Bearer ${token}` }
       });

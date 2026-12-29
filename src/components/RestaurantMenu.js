@@ -3,6 +3,7 @@ import { useParams } from "react-router-dom";
 import { useDispatch } from "react-redux";
 import Shimmer from "./Shimmer";
 import RestaurantCategory from "./RestaurantCategories";
+import { API_URL } from "../utils/constants";
 
 // Redux → add item to cart
 import { addItemToCart } from "../utils/cartSlice";
@@ -19,7 +20,7 @@ const RestaurantMenu = () => {
   useEffect(() => {
     const fetchMenu = async () => {
       try {
-        const response = await fetch(`http://localhost:5000/api/restaurants/${resId}`);
+        const response = await fetch(`${API_URL}/api/restaurants/${resId}`);
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
 
         const json = await response.json();

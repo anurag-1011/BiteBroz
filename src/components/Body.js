@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import { API_URL } from "../utils/constants";
 import useOnlineStatus from "../utils/useOnlineStatus";
 import RestaurantCard from "./RestaurantCard";
 import Shimmer from "./Shimmer";
@@ -16,7 +17,7 @@ const Body = () => {
 
   const fetchData = async () => {
     try {
-      const res = await fetch("http://localhost:5000/api/restaurants");
+      const res = await fetch(`${API_URL}/api/restaurants`);
       const json = await res.json();
 
       // MongoDB returns json.data as array
@@ -46,7 +47,7 @@ const Body = () => {
       if (!query) return fetchData(); // empty → reload full
 
       const res = await fetch(
-        `http://localhost:5000/api/restaurants/search?query=${encodeURIComponent(
+        `${API_URL}/api/restaurants/search?query=${encodeURIComponent(
           query
         )}`
       );
@@ -64,7 +65,7 @@ const Body = () => {
   const handleTopRatedFilter = async () => {
     try {
       const res = await fetch(
-        "http://localhost:5000/api/restaurants/filter?minRating=4"
+        `${API_URL}/api/restaurants/filter?minRating=4`
       );
 
       const json = await res.json();
