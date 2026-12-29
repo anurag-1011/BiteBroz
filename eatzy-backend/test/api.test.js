@@ -7,6 +7,7 @@ import jwt from "jsonwebtoken";
 import app from "../app.js";
 import Cart from "../models/Cart.js";
 import MenuItem from "../models/MenuItem.js";
+import Order from "../models/Order.js";
 import Restaurant from "../models/Restaurant.js";
 import User from "../models/User.js";
 
@@ -92,6 +93,22 @@ test("a negative quantity never reaches the cart", async () => {
   const res = await call("POST", "/cart", { menuItemId: itemId, quantity: -5 }, auth);
   assert.equal(res.status, 400);
   assert.equal(find.mock.callCount(), 0);
+});
+
+test("checkout stores the total the customer saw and closes the cart", async () => {
+  const cart = new Cart({
+    userId,
+    items: [{ menuItemId: itemId, restaurantId, name: "Pizza", price: 200, quantity: 2 }],
+  });
+  const save = mock.method(cart, "save", async () => cart);
+  mock.method(Cart, "findOne", async () => cart);
+  const create = mock.method(Order, "create", async (data) => data);
+
+  const res = await call("POST", "/orders/checkout", {}, auth);
+  assert.equal(res.status, 200);
+  assert.equal(create.mock.calls[0].arguments[0].totalAmount, 469); // 400 + 5% GST + 49 delivery
+  assert.equal(cart.status, "ordered");
+  assert.equal(save.mock.callCount(), 1);
 });
 
 test("checkout with an empty cart is refused", async () => {

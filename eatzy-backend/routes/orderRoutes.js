@@ -3,6 +3,9 @@ import express from "express";
 import Cart from "../models/Cart.js";
 import Order from "../models/Order.js";
 import { authMiddleware } from "../middleware/auth.js";
+import { orderTotal } from "../utils/pricing.js";
+
+const PAYMENT_METHODS = ["COD", "CARD", "UPI"];
 
 const router = express.Router();
 
@@ -13,20 +16,19 @@ router.post("/checkout", async (req, res) => {
   try {
     const { paymentMethod = "COD" } = req.body;
 
+    if (!PAYMENT_METHODS.includes(paymentMethod)) {
+      return res.status(400).json({ error: "Unknown payment method" });
+    }
+
     const cart = await Cart.findOne({ userId: req.user.id, status: "active" });
     if (!cart || cart.items.length === 0) {
       return res.status(400).json({ error: "Cart is empty" });
     }
 
-    const totalAmount = cart.items.reduce(
-      (sum, item) => sum + item.price * item.quantity,
-      0
-    );
-
     const order = await Order.create({
       userId: req.user.id,
       items: cart.items,
-      totalAmount,
+      totalAmount: orderTotal(cart.items),
       paymentMethod,
       status: paymentMethod === "COD" ? "pending" : "paid",
     });
