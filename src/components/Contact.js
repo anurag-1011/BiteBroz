@@ -47,6 +47,28 @@ const AppStyles = `
 }
 `;
 
+// Kept outside Contact: defined inside, it was rebuilt on every key press and lost focus
+const FormInputGroup = ({ Icon, id, placeholder, label, type = 'text', required = false, value, onChange, disabled }) => (
+  <div className="py-2 border-b border-gray-100">
+    <label htmlFor={id} className="block font-semibold text-gray-700 mb-1 text-xs px-1">
+      {label} {required && <span className="text-red-500">*</span>}
+    </label>
+    <div className="flex items-center px-1">
+      <Icon size={18} className="text-gray-400 mr-3 min-w-[18px]" />
+      <input
+        type={type}
+        id={id}
+        className="w-full bg-transparent outline-none text-gray-800 placeholder-gray-400 text-sm focus:ring-0 focus:border-red-500"
+        placeholder={placeholder}
+        required={required}
+        value={value}
+        onChange={onChange}
+        disabled={disabled}
+      />
+    </div>
+  </div>
+);
+
 const Contact = () => {
   const [view, setView] = useState('helpScreen');
   const [formData, setFormData] = useState({
@@ -119,27 +141,6 @@ const Contact = () => {
     { title: 'Troubleshooting & Bugs', icon: RefreshCw },
   ];
 
-  const FormInputGroup = ({ Icon, id, placeholder, label, type = 'text', required = false, value, onChange }) => (
-    <div className="py-2 border-b border-gray-100">
-      <label htmlFor={id} className="block font-semibold text-gray-700 mb-1 text-xs px-1">
-        {label} {required && <span className="text-red-500">*</span>}
-      </label>
-      <div className="flex items-center px-1">
-        <Icon size={18} className="text-gray-400 mr-3 min-w-[18px]" />
-        <input
-          type={type}
-          id={id}
-          className="w-full bg-transparent outline-none text-gray-800 placeholder-gray-400 text-sm focus:ring-0 focus:border-red-500"
-          placeholder={placeholder}
-          required={required}
-          value={value}
-          onChange={onChange}
-          disabled={isSubmitting}
-        />
-      </div>
-    </div>
-  );
-
   const renderHelpScreen = () => (
     <div className="w-full max-w-lg mx-auto">
       <div className="bg-white rounded-2xl shadow-xl p-4 mb-6">
@@ -177,13 +178,13 @@ const Contact = () => {
         <p className="font-extrabold text-xl text-gray-800 pt-5 px-5 pb-3 border-b border-gray-100">Submit Your Request</p>
 
         <div className="divide-y divide-gray-100 px-5">
-          <FormInputGroup Icon={User} id="name" label="Full Name" placeholder="Your Full Name" required value={formData.name} onChange={handleChange} />
-          <FormInputGroup Icon={Mail} id="email" label="Email Address" placeholder="Email Address for response" type="email" required value={formData.email} onChange={handleChange} />
-          <FormInputGroup Icon={Phone} id="phone" label="Phone Number" placeholder="Phone Number (Optional)" type="tel" value={formData.phone} onChange={handleChange} />
+          <FormInputGroup Icon={User} id="name" label="Full Name" placeholder="Your Full Name" required value={formData.name} onChange={handleChange} disabled={isSubmitting} />
+          <FormInputGroup Icon={Mail} id="email" label="Email Address" placeholder="Email Address for response" type="email" required value={formData.email} onChange={handleChange} disabled={isSubmitting} />
+          <FormInputGroup Icon={Phone} id="phone" label="Phone Number" placeholder="Phone Number (Optional)" type="tel" value={formData.phone} onChange={handleChange} disabled={isSubmitting} />
         </div>
 
         <div className="px-5 pt-4 pb-5">
-          <FormInputGroup Icon={ClipboardList} id="subject" label="Subject" placeholder="Subject of Query" required value={formData.subject} onChange={handleChange} />
+          <FormInputGroup Icon={ClipboardList} id="subject" label="Subject" placeholder="Subject of Query" required value={formData.subject} onChange={handleChange} disabled={isSubmitting} />
           <div className="pt-4">
             <label htmlFor="message" className="block font-semibold text-gray-700 mb-2 text-sm px-1">
               Message Details <span className="text-red-500">*</span>

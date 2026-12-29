@@ -6,9 +6,9 @@ import RestaurantCard from "./RestaurantCard";
 import Shimmer from "./Shimmer";
 
 const Body = () => {
-  const [listOfRestaurants, setListOfRestaurants] = useState([]);
   const [filteredRestaurant, setFilteredRestaurant] = useState([]);
   const [searchText, setSearchText] = useState("");
+  const [status, setStatus] = useState("loading"); // loading | ready | failed
 
   // LOAD ALL RESTAURANTS
   useEffect(() => {
@@ -18,13 +18,14 @@ const Body = () => {
   const fetchData = async () => {
     try {
       const res = await fetch(`${API_URL}/api/restaurants`);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const json = await res.json();
 
-      // MongoDB returns json.data as array
-      setListOfRestaurants(json.data || []);
       setFilteredRestaurant(json.data || []);
+      setStatus("ready");
     } catch (err) {
       console.error("Fetch error:", err);
+      setStatus("failed");
     }
   };
 
@@ -83,9 +84,22 @@ const Body = () => {
     fetchData();
   };
 
-  return listOfRestaurants.length === 0 ? (
-    <Shimmer />
-  ) : (
+  if (status === "loading") return <Shimmer />;
+
+  if (status === "failed")
+    return (
+      <div className="text-center mt-20" role="alert">
+        <h1 className="text-2xl font-bold">Could not load restaurants</h1>
+        <button
+          className="mt-4 px-5 py-3 bg-red-600 text-white font-bold rounded-full hover:bg-red-700"
+          onClick={fetchData}
+        >
+          Try again
+        </button>
+      </div>
+    );
+
+  return (
     <div className="min-h-screen bg-gray-50 p-2 sm:p-4 lg:p-6 xl:px-4">
       <div className="w-full mx-auto bg-white shadow-2xl rounded-xl p-6 sm:p-8 lg:p-10">
         <div className="flex flex-col md:flex-row justify-between items-center pb-6 mb-8 border-b-2 border-red-600/10">

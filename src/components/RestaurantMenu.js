@@ -13,12 +13,14 @@ const RestaurantMenu = () => {
   const dispatch = useDispatch();
 
   const [menuData, setMenuData] = useState(null);
+  const [loadFailed, setLoadFailed] = useState(false);
   const [showIndex, setShowIndex] = useState(null);
   const [addingItem, setAddingItem] = useState(null); // track loading for a specific item
 
   // Fetch menu
   useEffect(() => {
     const fetchMenu = async () => {
+      setLoadFailed(false);
       try {
         const response = await fetch(`${API_URL}/api/restaurants/${resId}`);
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
@@ -28,11 +30,19 @@ const RestaurantMenu = () => {
       } catch (err) {
         console.error("Menu fetch failed:", err);
         setMenuData(null);
+        setLoadFailed(true);
       }
     };
 
     fetchMenu();
   }, [resId]);
+
+  if (loadFailed)
+    return (
+      <h1 className="text-2xl font-bold text-center mt-20" role="alert">
+        Could not load this menu
+      </h1>
+    );
 
   if (!menuData) return <Shimmer />;
 
