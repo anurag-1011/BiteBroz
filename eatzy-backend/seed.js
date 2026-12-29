@@ -10,9 +10,6 @@ import MenuItem from "./models/MenuItem.js";
 // Local template restaurants BEFORE Mongo cloning
 import { restaurants as templateRestaurants } from "./data/restaurants.js";
 
-// ===== UNSPLASH IMAGE BASE URL =====
-const UNSPLASH_BASE = "https://source.unsplash.com/800x600/?";
-
 async function seedDatabase() {
   try {
     console.log("⏳ Connecting to MongoDB...");
@@ -44,8 +41,7 @@ async function seedDatabase() {
         costForTwo: r.costForTwo,
         deliveryTime: r.deliveryTime,
 
-        // UNIQUE, working Unsplash image
-        imageUrl: `${UNSPLASH_BASE}${encodeURIComponent(r.name)}`
+        imageUrl: r.imageUrl
       }))
     );
 
@@ -68,10 +64,7 @@ async function seedDatabase() {
             name: item.name,
             description: item.description,
             price: item.price,
-            isVeg: item.isVeg,
-
-            // UNIQUE dish images
-            imageUrl: `${UNSPLASH_BASE}${encodeURIComponent(item.name)}`
+            isVeg: item.isVeg
           });
         });
       });

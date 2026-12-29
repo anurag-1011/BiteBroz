@@ -9,30 +9,15 @@ const IMAGE_IDS = {
   chinese: "j7fb4c2kp8dp5xjip9u1"
 };
 
-// VIBRANT UNSPLASH IMAGES (Option 3)
+const photo = (id) =>
+  `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=800&q=80`;
+
 const UNSPLASH_IMAGES = {
-  burger:
-    "https://images.unsplash.com/photo-1555992336-cbf3d96a1b56?auto=format&fit=crop&w=800&q=80",
-  burgerAlt:
-    "https://images.unsplash.com/photo-1606756790138-97d9f31fb199?auto=format&fit=crop&w=800&q=80",
-  fries:
-    "https://images.unsplash.com/photo-1585238342028-5c9c0a5dba40?auto=format&fit=crop&w=800&q=80",
-  pizza:
-    "https://images.unsplash.com/photo-1585237020400-62e0f0a5a5d5?auto=format&fit=crop&w=800&q=80",
-  pizzaAlt:
-    "https://images.unsplash.com/photo-1601924582971-df17e6e2a02d?auto=format&fit=crop&w=800&q=80",
-  dhaba:
-    "https://images.unsplash.com/photo-1601050690290-dfcbf81d91d1?auto=format&fit=crop&w=800&q=80",
-  dhabaAlt:
-    "https://images.unsplash.com/photo-1626082922416-e349bb0ca21d?auto=format&fit=crop&w=800&q=80",
-  health:
-    "https://images.unsplash.com/photo-1533777324565-a040eb52fac1?auto=format&fit=crop&w=800&q=80",
-  healthAlt:
-    "https://images.unsplash.com/photo-1556910103-1c02745aae4d?auto=format&fit=crop&w=800&q=80",
-  chinese:
-    "https://images.unsplash.com/photo-1627308595229-7830a5c91f9f?auto=format&fit=crop&w=800&q=80",
-  chineseAlt:
-    "https://images.unsplash.com/photo-1626204127446-ec3714953d2e?auto=format&fit=crop&w=800&q=80"
+  burger: photo("1568901346375-23c9450c58cd"),
+  pizza: photo("1565299624946-b28f40a0ae38"),
+  dhaba: photo("1585937421612-70a008356fbe"),
+  health: photo("1512621776951-a57141f2eefd"),
+  chinese: photo("1563245372-f21724e3856d")
 };
 
 // Base templates with REAL image IDs + UNSPLASH restaurant images

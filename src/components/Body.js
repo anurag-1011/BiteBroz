@@ -17,7 +17,7 @@ const Body = () => {
 
   const fetchData = async () => {
     try {
-      const res = await fetch(`${API_URL}/api/restaurants`);
+      const res = await fetch(`${API_URL}/api/restaurants?limit=100`);
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const json = await res.json();
 
