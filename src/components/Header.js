@@ -1,24 +1,14 @@
-import React, { useContext, useState, useEffect } from "react";
+import { useEffect, useState } from "react";
+import { useDispatch, useSelector } from "react-redux";
+import { Link } from "react-router-dom";
 
-// MOCKED for your isolated testing environment
-const useSelector = (selector) => {
-  const [mockCartItems] = useState([{ id: 1 }, { id: 2 }, { id: 3 }]);
-  const mockStore = { cart: { items: mockCartItems } };
-  return selector(mockStore);
-};
-
-// Router Link mock
-const Link = ({ to, children, ...props }) => (
-  <a href={to} {...props}>{children}</a>
-);
-
-// Mock assets & hooks
-const logoUrl = "https://placehold.co/60x60/f87171/ffffff?text=FOOD";
-const useOnlineStatus = () => true;
-const UserContext = React.createContext({ loggedInUser: "GuestUser" });
+import logo from "../assets/mainlogobitebroz-removebg-preview.png";
+import { fetchCart } from "../utils/cartSlice";
+import useOnlineStatus from "../utils/useOnlineStatus";
 
 const Header = () => {
   const displayLocation = "Lucknow, UP";
+  const dispatch = useDispatch();
   const onlineStatus = useOnlineStatus();
   const cartItems = useSelector((store) => store.cart.items);
 
@@ -28,7 +18,8 @@ const Header = () => {
   useEffect(() => {
     const savedUser = localStorage.getItem("user");
     if (savedUser) setUser(JSON.parse(savedUser));
-  }, []);
+    if (localStorage.getItem("token")) dispatch(fetchCart());
+  }, [dispatch]);
 
   const logout = () => {
     localStorage.removeItem("token");
@@ -43,8 +34,8 @@ const Header = () => {
         <div className="logo-container">
           <img
             className="w-14 md:w-16 rounded-full border-2 border-red-600 shadow-md hover:shadow-lg transition-shadow duration-300"
-            src={logoUrl}
-            alt="Tastio Logo"
+            src={logo}
+            alt="BiteBroz logo"
           />
         </div>
 
