@@ -7,7 +7,8 @@ import {
     fetchCart,
     updateCartQuantity,
     removeItemFromCart,
-    clearCartBackend
+    clearCartBackend,
+    checkout
 } from "../utils/cartSlice";
 
 // Currency formatter
@@ -176,6 +177,8 @@ const Cart = () => {
 
     const [userAddress, setUserAddress] = useState("Noida Sector 62, Tech Park Road");
     const [showAddressModal, setShowAddressModal] = useState(false);
+    const [placingOrder, setPlacingOrder] = useState(false);
+    const [order, setOrder] = useState(null);
 
     // Backend handlers
     const clearCartHandler = () => dispatch(clearCartBackend());
@@ -184,6 +187,16 @@ const Cart = () => {
         dispatch(updateCartQuantity({ menuItemId, quantity: qty + 1 }));
     const decreaseQuantityHandler = (menuItemId, qty) =>
         dispatch(updateCartQuantity({ menuItemId, quantity: qty - 1 }));
+
+    const placeOrderHandler = async () => {
+        setPlacingOrder(true);
+        try {
+            setOrder(await dispatch(checkout()).unwrap());
+        } catch (message) {
+            alert(message);
+        }
+        setPlacingOrder(false);
+    };
 
     // Price calculations
     const { subtotal, gst, deliveryFee, totalPayable } = useMemo(() => {
@@ -207,7 +220,15 @@ const Cart = () => {
                     Secure Checkout
                 </h1>
 
-                {cartItems.length === 0 ? (
+                {order && cartItems.length === 0 ? (
+                    <div className="bg-white p-12 rounded-xl shadow text-center" role="status">
+                        <p className="text-6xl">✅</p>
+                        <h2 className="text-2xl mt-4">Order placed</h2>
+                        <p className="text-gray-500 mt-2">
+                            Pay {formatCurrency(order.totalAmount)} in cash when it arrives.
+                        </p>
+                    </div>
+                ) : cartItems.length === 0 ? (
                     <div className="bg-white p-12 rounded-xl shadow text-center">
                         <p className="text-6xl">🛒</p>
                         <h2 className="text-2xl mt-4">Your cart is empty</h2>
@@ -284,8 +305,14 @@ const Cart = () => {
                                 </div>
                             </div>
 
-                            <button className="w-full mt-6 p-4 bg-red-600 text-white rounded-xl font-bold text-lg">
-                                Proceed to Pay {formatCurrency(totalPayable)}
+                            <button
+                                onClick={placeOrderHandler}
+                                disabled={placingOrder}
+                                className="w-full mt-6 p-4 bg-red-600 text-white rounded-xl font-bold text-lg disabled:bg-gray-400"
+                            >
+                                {placingOrder
+                                    ? "Placing order..."
+                                    : `Place Order (Cash on Delivery) ${formatCurrency(totalPayable)}`}
                             </button>
                         </div>
                     </div>

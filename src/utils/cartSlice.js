@@ -37,7 +37,7 @@ export const addItemToCart = createAsyncThunk(
   async ({ menuItemId, quantity = 1 }, { rejectWithValue }) => {
     try {
       const token = getToken();
-      if (!token) return rejectWithValue("Not authenticated");
+      if (!token) return rejectWithValue("Please log in to add items");
 
       const res = await fetch(`${API_URL}/api/cart`, {
         method: "POST",
@@ -138,6 +138,35 @@ export const clearCartBackend = createAsyncThunk(
 );
 
 // -----------------------------------------
+// 6️⃣ Checkout (cash on delivery)
+// -----------------------------------------
+export const checkout = createAsyncThunk(
+  "cart/checkout",
+  async (_, { rejectWithValue }) => {
+    try {
+      const token = getToken();
+      if (!token) return rejectWithValue("Please log in to place an order");
+
+      const res = await fetch(`${API_URL}/api/orders/checkout`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`
+        },
+        body: JSON.stringify({ paymentMethod: "COD" })
+      });
+
+      const data = await res.json();
+      if (!res.ok) return rejectWithValue(data.error || "Could not place the order");
+
+      return data.order;
+    } catch (err) {
+      return rejectWithValue("Could not reach the server");
+    }
+  }
+);
+
+// -----------------------------------------
 // Reducer
 // -----------------------------------------
 const cartSlice = createSlice({
@@ -184,6 +213,11 @@ const cartSlice = createSlice({
       // 📌 CLEAR CART
       .addCase(clearCartBackend.fulfilled, (state, action) => {
         state.items = action.payload;
+      })
+
+      // 📌 CHECKOUT
+      .addCase(checkout.fulfilled, (state) => {
+        state.items = [];
       });
   }
 });

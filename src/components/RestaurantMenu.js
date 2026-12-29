@@ -49,11 +49,9 @@ const RestaurantMenu = () => {
           menuItemId: item._id,
           quantity: 1,
         })
-      );
-
-    } catch (err) {
-      console.error("Add to cart failed:", err);
-      alert("Failed to add item.");
+      ).unwrap();
+    } catch (message) {
+      alert(message);
     }
 
     setAddingItem(null);
