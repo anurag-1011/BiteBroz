@@ -1,7 +1,9 @@
 import express from "express";
+import mongoose from "mongoose";
 
 import MenuItem from "../models/MenuItem.js";
 import Restaurant from "../models/Restaurant.js";
+import { clampInt, escapeRegex } from "../utils/validate.js";
 
 const router = express.Router();
 
@@ -11,8 +13,8 @@ const router = express.Router();
 // ===============================
 router.get("/", async (req, res) => {
   try {
-    const page = parseInt(req.query.page || "1", 10);
-    const limit = parseInt(req.query.limit || "20", 10);
+    const page = clampInt(req.query.page, { min: 1, fallback: 1 });
+    const limit = clampInt(req.query.limit, { min: 1, max: 100, fallback: 20 });
     const sortBy = req.query.sortBy || "name"; // name | avgRating | deliveryTime
     const sortOrder = req.query.sortOrder === "desc" ? -1 : 1;
 
@@ -52,7 +54,7 @@ router.get("/", async (req, res) => {
 //  /api/restaurants/search?query=pizza
 // ===============================
 router.get("/search", async (req, res) => {
-  const query = req.query.query || "";
+  const query = escapeRegex(String(req.query.query || ""));
 
   try {
     const restaurants = await Restaurant.find({
@@ -74,7 +76,7 @@ router.get("/search", async (req, res) => {
 //  /api/restaurants/filter?minRating=4
 // ===============================
 router.get("/filter", async (req, res) => {
-  const minRating = parseFloat(req.query.minRating || 0);
+  const minRating = Number.parseFloat(req.query.minRating) || 0;
 
   try {
     const restaurants = await Restaurant.find({
@@ -93,6 +95,10 @@ router.get("/filter", async (req, res) => {
 // ===============================
 router.get("/:id", async (req, res) => {
   try {
+    if (!mongoose.isValidObjectId(req.params.id)) {
+      return res.status(404).json({ error: "Restaurant not found" });
+    }
+
     const restaurant = await Restaurant.findById(req.params.id);
 
     if (!restaurant) {

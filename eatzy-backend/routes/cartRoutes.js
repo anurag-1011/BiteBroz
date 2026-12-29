@@ -1,8 +1,8 @@
 // eatzy-backend/routes/cartRoutes.js
 import express from "express";
+import mongoose from "mongoose";
 import Cart from "../models/Cart.js";
 import MenuItem from "../models/MenuItem.js";
-import Restaurant from "../models/Restaurant.js";
 import { authMiddleware } from "../middleware/auth.js";
 
 const router = express.Router();
@@ -41,7 +41,13 @@ router.post("/", async (req, res) => {
     const userId = req.user?.id || req.user?._id || req.user?.userId;
     const { menuItemId, quantity = 1 } = req.body;
 
-    const menuItem = await MenuItem.findById(menuItemId).populate("restaurantId");
+    if (!Number.isInteger(quantity) || quantity < 1) {
+      return res.status(400).json({ error: "Quantity must be a whole number of 1 or more" });
+    }
+
+    const menuItem = mongoose.isValidObjectId(menuItemId)
+      ? await MenuItem.findById(menuItemId)
+      : null;
     if (!menuItem) {
       return res.status(404).json({ error: "Menu item not found" });
     }
@@ -78,6 +84,10 @@ router.put("/:menuItemId", async (req, res) => {
     const userId = req.user?.id || req.user?._id || req.user?.userId;
     const { menuItemId } = req.params;
     const { quantity } = req.body;
+
+    if (!Number.isInteger(quantity)) {
+      return res.status(400).json({ error: "Quantity must be a whole number" });
+    }
 
     const cart = await getActiveCart(userId);
 

@@ -5,6 +5,7 @@ import jwt from "jsonwebtoken";
 
 import User from "../models/User.js";
 import { authMiddleware } from "../middleware/auth.js";
+import { isNonEmptyString } from "../utils/validate.js";
 
 const router = express.Router();
 
@@ -14,6 +15,10 @@ const router = express.Router();
 router.post("/signup", async (req, res) => {
   try {
     const { name, email, password } = req.body;
+
+    if (![name, email, password].every(isNonEmptyString)) {
+      return res.status(400).json({ error: "Name, email and password are required" });
+    }
 
     const existing = await User.findOne({ email });
     if (existing) {
@@ -41,6 +46,10 @@ router.post("/signup", async (req, res) => {
     });
 
   } catch (err) {
+    // two signups with the same email at the same moment
+    if (err.code === 11000) {
+      return res.status(400).json({ error: "Email already registered" });
+    }
     console.error("Signup error:", err);
     res.status(500).json({ error: "Signup failed" });
   }
@@ -53,13 +62,17 @@ router.post("/login", async (req, res) => {
   try {
     const { email, password } = req.body;
 
+    if (![email, password].every(isNonEmptyString)) {
+      return res.status(400).json({ error: "Email and password are required" });
+    }
+
     const user = await User.findOne({ email });
-    if (!user) return res.status(400).json({ error: "User not found" });
+    if (!user) return res.status(400).json({ error: "Invalid email or password" });
 
     const isMatch = await bcrypt.compare(password, user.passwordHash); // ✅ FIXED
 
     if (!isMatch)
-      return res.status(400).json({ error: "Invalid password" });
+      return res.status(400).json({ error: "Invalid email or password" });
 
     const token = jwt.sign(
       { id: user._id, email: user.email },
